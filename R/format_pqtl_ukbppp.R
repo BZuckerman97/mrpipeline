@@ -170,6 +170,12 @@ format_pqtl_ukbppp <- function(
       dplyr::mutate(rsid = dplyr::coalesce(.data$rsids, .data$rsid)) |>
       dplyr::select(-dplyr::all_of("rsids"))
   }
+  # Resolve multiallelic sites: UKB-PPP has one row per allele pair, so a
+  # multiallelic SNP or indel appears as several rows sharing one rsID and
+  # format_data() would keep the first by file order, discarding significant
+  # alleles. Keep the most significant row per rsID (see dedup_multiallelic()).
+  ukbppp <- dedup_multiallelic(ukbppp)
+
   # Convert data table to data frame for format_data()
   ukbppp <- as.data.frame(ukbppp)
 

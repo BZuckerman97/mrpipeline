@@ -135,7 +135,7 @@ format_pqtl_decode <- function(
   # alleles in favour of null ones (~14,000 rsIDs across ~1,800 proteins).
   # Instead: drop rows whose two alleles are identical (cannot be harmonised),
   # then keep the most significant row per rsID (ties: largest |beta/se|).
-  decode_processed <- dedup_decode_multiallelic(decode_processed)
+  decode_processed <- dedup_multiallelic(decode_processed)
 
   # Convert to a data frame
   decode_final_df <- as.data.frame(decode_processed)
@@ -226,39 +226,4 @@ decode_pqtl_file_name <- function(unique_id, decode_linker_file, decode_dir) {
     decode = file.path(decode_dir, unlist(metadata$identifier)[1]),
     id = unlist(metadata$seqID)[1]
   )
-}
-
-#' Resolve deCODE multiallelic rows to one row per rsID
-#'
-#' deCODE summary statistics list each allele pair of a multiallelic site as
-#' its own row under the same rsID. Rows with identical effect and other
-#' alleles are dropped (they cannot be harmonised), then the most significant
-#' row per rsID is kept, breaking ties by the largest absolute z-score. Rows
-#' with a missing rsID are left untouched.
-#'
-#' @param df Data frame with columns `rsid`, `effect_allele`, `other_allele`,
-#'   `pval`, `beta` and `sebeta`.
-#' @return `df` with at most one row per non-missing rsID.
-#' @keywords internal
-#' @noRd
-dedup_decode_multiallelic <- function(df) {
-  df <- dplyr::filter(
-    df,
-    is.na(.data$effect_allele) |
-      is.na(.data$other_allele) |
-      stringr::str_to_upper(.data$effect_allele) !=
-        stringr::str_to_upper(.data$other_allele)
-  )
-  no_id <- dplyr::filter(df, is.na(.data$rsid))
-  has_id <- dplyr::filter(df, !is.na(.data$rsid))
-  if (anyDuplicated(has_id$rsid) == 0L) {
-    return(df)
-  }
-  has_id <- has_id |>
-    dplyr::mutate(.abs_z = abs(.data$beta / .data$sebeta)) |>
-    dplyr::arrange(.data$rsid, .data$pval, dplyr::desc(.data$.abs_z)) |>
-    dplyr::distinct(.data$rsid, .keep_all = TRUE) |>
-    dplyr::select(-dplyr::all_of(".abs_z")) |>
-    dplyr::arrange(.data$chr, .data$pos)
-  dplyr::bind_rows(has_id, no_id)
 }

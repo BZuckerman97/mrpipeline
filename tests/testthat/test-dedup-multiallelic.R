@@ -1,4 +1,4 @@
-test_that("dedup_decode_multiallelic keeps the most significant row per rsID", {
+test_that("dedup_multiallelic keeps the most significant row per rsID", {
   df <- data.frame(
     rsid = c("rs1", "rs1", "rs1", "rs2", "rs3", "rs3", NA, NA),
     chr = "1",
@@ -9,7 +9,7 @@ test_that("dedup_decode_multiallelic keeps the most significant row per rsID", {
     sebeta = c(0.1, 0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1),
     pval = c(1e-20, 1e-12, 0.9, 0.01, 1e-5, 1e-5, 0.5, 0.5)
   )
-  out <- mrpipeline:::dedup_decode_multiallelic(df)
+  out <- mrpipeline:::dedup_multiallelic(df)
 
   # rs1: identical-allele row dropped despite smallest p; AT/A kept over A/C
   rs1 <- out[out$rsid %in% "rs1", ]

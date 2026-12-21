@@ -2,13 +2,14 @@
 
 ## Bug fixes
 
-* `format_pqtl_decode()` now resolves multiallelic sites before
-  `TwoSampleMR::format_data()`. deCODE lists each allele pair as its own row
-  under one rsID, and `format_data()` kept the first row by file order, which
-  discarded genome-wide significant alleles in favour of null ones at ~14,000
-  rsIDs across ~1,800 proteins. Rows with identical effect and other alleles are
-  now dropped, and the most significant row per rsID is kept (ties: largest
-  |beta/se|).
+* `format_pqtl_decode()` and `format_pqtl_ukbppp()` now resolve multiallelic
+  sites before `TwoSampleMR::format_data()`. Both list each allele pair as its
+  own row under one rsID, and `format_data()` kept the first row by file order,
+  which discarded genome-wide significant alleles in favour of null ones (at
+  ~14,000 rsIDs across ~1,800 deCODE proteins, and at a smaller number of
+  UKB-PPP loci). Rows with identical effect and other alleles are now dropped,
+  and the most significant row per rsID is kept (ties: largest |beta/se|), via
+  the internal helper `dedup_multiallelic()`.
 
 ## New features
 

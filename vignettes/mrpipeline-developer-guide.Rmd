@@ -735,6 +735,18 @@ came first in row order. Used for the default stored index SNP and in
 `regional_ld()`.
 `plot_coloc_locuszoom()` keeps `which.min()`, as it is deprecated.
 
+### `dedup_multiallelic()`
+
+Resolves multiallelic sites in `format_pqtl_decode()` and
+`format_pqtl_ukbppp()` before `TwoSampleMR::format_data()`. Both sources list
+each allele pair as its own row under one rsID, and `format_data()` keeps the
+first row per rsID by file order, which discarded genome-wide significant
+alleles in favour of null ones (~14,000 rsIDs across ~1,800 deCODE proteins).
+Rows whose effect and other alleles are identical are dropped (deCODE has
+these; they cannot be harmonised), then the lowest p-value row per rsID is
+kept, ties to the largest |beta/se| as in `exposure_lead()`. Rows with a
+missing rsID are left as they are.
+
 ### `clump_instruments()`
 
 <!-- TODO: document pseudo-p-value approach, API vs local mode, session-level message suppression -->
