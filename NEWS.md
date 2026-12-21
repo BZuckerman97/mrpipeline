@@ -1,5 +1,15 @@
 # mrpipeline 0.10.0
 
+## Bug fixes
+
+* `format_pqtl_decode()` now resolves multiallelic sites before
+  `TwoSampleMR::format_data()`. deCODE lists each allele pair as its own row
+  under one rsID, and `format_data()` kept the first row by file order, which
+  discarded genome-wide significant alleles in favour of null ones at ~14,000
+  rsIDs across ~1,800 proteins. Rows with identical effect and other alleles are
+  now dropped, and the most significant row per rsID is kept (ties: largest
+  |beta/se|).
+
 ## New features
 
 * `plot(type = "regional")` for `coloc_result` objects colours both panels by
