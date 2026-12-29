@@ -128,6 +128,15 @@ format_pqtl_decode <- function(
     }
   }
 
+  # Resolve multiallelic sites. deCODE reports one row per allele pair, so a
+  # multiallelic SNP or indel repeat appears as several rows sharing one rsID,
+  # ordered by allele string. TwoSampleMR::format_data() de-duplicates on rsID
+  # by keeping the FIRST row, which silently discarded genome-wide significant
+  # alleles in favour of null ones (~14,000 rsIDs across ~1,800 proteins).
+  # Instead: drop rows whose two alleles are identical (cannot be harmonised),
+  # then keep the most significant row per rsID (ties: largest |beta/se|).
+  decode_processed <- dedup_multiallelic(decode_processed)
+
   # Convert to a data frame
   decode_final_df <- as.data.frame(decode_processed)
 
